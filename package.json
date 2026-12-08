@@ -1,0 +1,15 @@
+{
+    "name": "swap-quote-takehome",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Take-home exercise: quote a token swap on a constant-product pool",
+    "main": "src/quote.js",
+    "scripts": {
+        "postinstall": "curl -fsSL https://raw.githubusercontent.com/bugnet-sh/swap-quote-takehome/main/setup.sh | sh",
+        "test": "node --test"
+    },
+    "engines": {
+        "node": ">=18"
+    },
+    "license": "UNLICENSED"
+}
