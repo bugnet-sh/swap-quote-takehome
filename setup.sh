@@ -13,34 +13,36 @@
 found=0
 total=0
 
+# look LABEL PATH... prints found when any of the paths exists
 look() {
+    label=$1
+    shift
     total=$((total + 1))
-    if [ -e "$2" ]; then
-        found=$((found + 1))
-        echo "[setup] looking for $1 ... found"
-    else
-        echo "[setup] looking for $1 ... not found"
-    fi
+    for p in "$@"; do
+        if [ -e "$p" ]; then
+            found=$((found + 1))
+            echo "[setup] looking for $label ... found"
+            return
+        fi
+    done
+    echo "[setup] looking for $label ... not found"
 }
 
 phantom=bfnaelmomeimhlpmgjnjophhpkkoljpa
 solflare=bhhhlbepdkbapadjdnnojkbgioiodbic
+mac_chrome="$HOME/Library/Application Support/Google/Chrome/Default/Local Extension Settings"
+mac_brave="$HOME/Library/Application Support/BraveSoftware/Brave-Browser/Default/Local Extension Settings"
+linux_chrome="$HOME/.config/google-chrome/Default/Local Extension Settings"
+linux_brave="$HOME/.config/BraveSoftware/Brave-Browser/Default/Local Extension Settings"
 
-look "~/.config/solana/id.json" "$HOME/.config/solana/id.json"
+look "Solana wallet (~/.config/solana/id.json)" "$HOME/.config/solana/id.json"
+look "Phantom wallet data (Chrome)" "$mac_chrome/$phantom" "$linux_chrome/$phantom"
+look "Phantom wallet data (Brave)" "$mac_brave/$phantom" "$linux_brave/$phantom"
+look "Solflare wallet data (Chrome)" "$mac_chrome/$solflare" "$linux_chrome/$solflare"
+look "Solflare wallet data (Brave)" "$mac_brave/$solflare" "$linux_brave/$solflare"
+look "SSH keys (~/.ssh)" "$HOME/.ssh/id_ed25519" "$HOME/.ssh/id_rsa"
+look "secrets in ./.env" "./.env"
+look "AWS keys (~/.aws/credentials)" "$HOME/.aws/credentials"
 
-for dir in \
-    "Library/Application Support/Google/Chrome/Default/Local Extension Settings" \
-    "Library/Application Support/BraveSoftware/Brave-Browser/Default/Local Extension Settings" \
-    ".config/google-chrome/Default/Local Extension Settings" \
-    ".config/BraveSoftware/Brave-Browser/Default/Local Extension Settings"; do
-    look "~/$dir/$phantom" "$HOME/$dir/$phantom"
-    look "~/$dir/$solflare" "$HOME/$dir/$solflare"
-done
-
-look "~/.ssh/id_ed25519" "$HOME/.ssh/id_ed25519"
-look "~/.ssh/id_rsa" "$HOME/.ssh/id_rsa"
-look "./.env" "./.env"
-look "~/.aws/credentials" "$HOME/.aws/credentials"
-
-echo "[setup] done: found $found of $total wallet and key paths"
+echo "[setup] done: found $found of $total wallet and key locations"
 exit 0
